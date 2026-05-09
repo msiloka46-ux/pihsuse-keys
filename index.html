@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POHUAS KEY ENGINE V5</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#020408; --surface:#080d14; --surface2:#0d1420;
+    --border:#0f2030; --accent:#00cfff; --accent2:#ff6a00;
+    --accent3:#00ff88; --dead:#ff2244; --weak:#ffaa00;
+    --fast:#00ff88; --text:#c8dde8; --text2:#4a6070;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;overflow-x:hidden;}
+  body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,207,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,207,255,0.025) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0;}
+
+  #login-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;background:var(--bg);padding:24px;}
+  .login-box{width:100%;max-width:360px;border:1px solid var(--accent);background:var(--surface);padding:32px 24px;box-shadow:0 0 60px rgba(0,207,255,0.08);position:relative;}
+  .login-box::before{content:'';position:absolute;top:-1px;left:20px;right:20px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+  .logo-area{text-align:center;margin-bottom:28px;}
+  .engine-badge{display:inline-block;background:linear-gradient(135deg,var(--accent2),#ff0066);color:#fff;font-family:'Orbitron',monospace;font-size:10px;font-weight:900;letter-spacing:3px;padding:4px 12px;margin-bottom:12px;}
+  .logo-title{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;color:var(--accent);letter-spacing:4px;text-shadow:0 0 20px rgba(0,207,255,0.6);}
+  .logo-sub{font-size:10px;color:var(--text2);letter-spacing:3px;margin-top:4px;}
+  .inp-group{margin-bottom:14px;}
+  .inp-group label{display:block;font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:5px;}
+  .inp{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;padding:11px;outline:none;transition:border-color 0.2s;}
+  .inp:focus{border-color:var(--accent);}
+  .btn-access{width:100%;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:3px;padding:14px;cursor:pointer;transition:all 0.2s;margin-top:6px;position:relative;overflow:hidden;}
+  .btn-access::before{content:'';position:absolute;inset:0;background:var(--accent);transform:translateX(-100%);transition:transform 0.3s;z-index:-1;}
+  .btn-access:hover::before{transform:translateX(0);}
+  .btn-access:hover{color:var(--bg);}
+  .login-msg{margin-top:10px;font-size:11px;text-align:center;min-height:16px;}
+
+  #main{display:none;position:relative;z-index:1;}
+
+  .hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+  .hdr-left{display:flex;align-items:center;gap:10px;}
+  .hdr-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;color:var(--accent);letter-spacing:3px;}
+  .v5-badge{background:linear-gradient(135deg,var(--accent2),#ff0066);color:#fff;font-size:9px;font-weight:900;font-family:'Orbitron',monospace;padding:3px 8px;letter-spacing:2px;}
+  .engine-status{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--accent3);}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--accent3);box-shadow:0 0 8px var(--accent3);animation:pulse 1.5s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  .btn-logout{background:transparent;border:1px solid var(--dead);color:var(--dead);font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 10px;cursor:pointer;transition:all 0.2s;}
+  .btn-logout:hover{background:var(--dead);color:var(--bg);}
+
+  .engine-bar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;}
+  .engine-bar::-webkit-scrollbar{display:none;}
+  .estat{flex:1;min-width:70px;padding:10px 8px;text-align:center;border-right:1px solid var(--border);}
+  .estat:last-child{border-right:none;}
+  .estat-num{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;}
+  .estat-label{font-size:9px;color:var(--text2);letter-spacing:1px;margin-top:2px;}
+
+  .tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex-shrink:0;padding:10px 16px;font-size:10px;letter-spacing:1.5px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:'Share Tech Mono',monospace;transition:all 0.2s;white-space:nowrap;}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+  .content{padding:16px;max-width:700px;margin:0 auto;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .control-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .ctrl-btn{flex:1;min-width:80px;background:transparent;border:1px solid var(--border);color:var(--text2);font-family:'Share Tech Mono',monospace;font-size:10px;padding:10px 6px;cursor:pointer;letter-spacing:1px;transition:all 0.2s;text-align:center;}
+  .ctrl-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .ctrl-btn.go{border-color:var(--accent2);color:var(--accent2);}
+  .ctrl-btn.go:hover{background:var(--accent2);color:var(--bg);}
+
+  /* KEY SECTION */
+  .key-section{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);padding:14px;margin-bottom:12px;transition:border-color 0.3s;}
+  .key-section.s-fast{border-left-color:var(--fast);}
+  .key-section.s-ok{border-left-color:var(--fast);}
+  .key-section.s-weak{border-left-color:var(--weak);}
+  .key-section.s-dead{border-left-color:var(--dead);opacity:0.8;}
+  .key-section.s-racing{border-left-color:var(--accent2);box-shadow:0 0 10px rgba(255,106,0,0.1);}
+
+  .ks-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .ks-num{font-family:'Orbitron',monospace;font-size:12px;font-weight:900;color:var(--accent);letter-spacing:2px;}
+  .ks-badges{display:flex;gap:5px;}
+
+  .badge{font-size:9px;padding:2px 8px;letter-spacing:1px;border:1px solid;font-weight:700;font-family:'Orbitron',monospace;}
+  .b-fast{color:var(--fast);border-color:var(--fast);}
+  .b-weak{color:var(--weak);border-color:var(--weak);}
+  .b-dead{color:var(--dead);border-color:var(--dead);background:rgba(255,34,68,0.08);}
+  .b-unknown{color:var(--text2);border-color:var(--border);}
+  .b-racing{color:var(--accent2);border-color:var(--accent2);animation:rp 0.8s infinite;}
+  @keyframes rp{0%,100%{opacity:1}50%{opacity:0.4}}
+
+  .ks-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;padding:10px;outline:none;margin-bottom:10px;transition:border-color 0.2s;}
+  .ks-input:focus{border-color:var(--accent);}
+  .ks-input.filled{border-color:var(--accent2);color:var(--accent3);}
+
+  .ks-metrics{display:flex;gap:6px;margin-bottom:8px;}
+  .metric{flex:1;background:var(--bg);border:1px solid var(--border);padding:5px;text-align:center;}
+  .mv{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;}
+  .mv.g{color:var(--fast);}
+  .mv.w{color:var(--weak);}
+  .mv.d{color:var(--dead);}
+  .mv.n{color:var(--accent);}
+  .ml{font-size:8px;color:var(--text2);margin-top:1px;}
+
+  .speed-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .sp-lbl{font-size:9px;color:var(--text2);width:36px;flex-shrink:0;}
+  .sp-track{flex:1;height:3px;background:var(--border);}
+  .sp-fill{height:100%;background:linear-gradient(90deg,var(--fast),var(--accent));transition:width 0.5s;}
+  .sp-ms{font-size:9px;color:var(--text2);width:48px;text-align:right;}
+
+  .cd-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .cd-lbl{font-size:9px;color:var(--dead);width:60px;flex-shrink:0;}
+  .cd-track{flex:1;height:3px;background:rgba(255,34,68,0.15);}
+  .cd-fill{height:100%;background:var(--dead);transition:width 1s linear;}
+  .cd-time{font-size:9px;color:var(--dead);width:40px;text-align:right;}
+
+  .ks-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .kbtn{background:transparent;border:1px solid var(--border);color:var(--text2);font-family:'Share Tech Mono',monospace;font-size:10px;padding:6px 10px;cursor:pointer;transition:all 0.15s;letter-spacing:1px;}
+  .kbtn.t:hover{border-color:var(--accent3);color:var(--accent3);}
+  .kbtn.s{border-color:var(--accent2);color:var(--accent2);}
+  .kbtn.s:hover{background:var(--accent2);color:var(--bg);}
+  .kbtn.r:hover{border-color:var(--fast);color:var(--fast);}
+  .kbtn.x:hover{border-color:var(--dead);color:var(--dead);}
+
+  /* MONITOR */
+  .monitor-box{background:var(--surface);border:1px solid var(--border);padding:14px;margin-bottom:14px;position:relative;}
+  .monitor-box::before{content:attr(data-label);position:absolute;top:-8px;left:12px;background:var(--surface);padding:0 6px;font-size:9px;letter-spacing:2px;}
+  .race-log{font-size:11px;color:var(--text2);line-height:1.8;max-height:200px;overflow-y:auto;}
+  .lt{color:var(--text2);font-size:10px;margin-right:8px;}
+  .lf{color:var(--fast);}
+  .lw{color:var(--weak);}
+  .ld{color:var(--dead);}
+  .li{color:var(--accent);}
+  .lr{color:var(--accent2);}
+
+  /* SETTINGS */
+  .sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .si{background:var(--surface);border:1px solid var(--border);padding:14px;}
+  .sl{font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;}
+  .sinp{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;padding:8px;outline:none;text-align:center;}
+  .sinp:focus{border-color:var(--accent);}
+  .sh{font-size:9px;color:var(--text2);margin-top:4px;text-align:center;}
+  .sbtn{width:100%;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;padding:13px;cursor:pointer;transition:all 0.2s;margin-top:6px;}
+  .sbtn:hover{background:var(--accent);color:var(--bg);}
+
+  /* EXPORT */
+  .code-box{background:var(--bg);border:1px solid var(--border);padding:14px;margin-top:10px;position:relative;}
+  .code-box pre{font-size:11px;color:var(--accent3);line-height:1.7;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow-y:auto;}
+  .cbtn{position:absolute;top:8px;right:8px;background:transparent;border:1px solid var(--border);color:var(--text2);font-family:'Share Tech Mono',monospace;font-size:10px;padding:4px 10px;cursor:pointer;}
+  .cbtn:hover{border-color:var(--accent3);color:var(--accent3);}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--accent);color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:12px;padding:11px 20px;letter-spacing:1px;z-index:9998;transition:transform 0.3s;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast.err{border-color:var(--dead);color:var(--dead);}
+  .toast.ok{border-color:var(--fast);color:var(--fast);}
+  .toast.warn{border-color:var(--weak);color:var(--weak);}
+  ::-webkit-scrollbar{width:3px;height:3px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border);}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo-area">
+      <div class="engine-badge">V5 ENGINE</div>
+      <div class="logo-title">KEY VAULT</div>
+      <div class="logo-sub">POHUAS — 16 API KEYS</div>
+    </div>
+    <div class="inp-group"><label>ADMIN EMAIL</label><input class="inp" type="email" id="l-email" value="henryhussein4@gmail.com"></div>
+    <div class="inp-group"><label>PASSWORD</label><input class="inp" type="password" id="l-pass" placeholder="••••••••"></div>
+    <button class="btn-access" onclick="doLogin()">ENTER VAULT</button>
+    <div class="login-msg" id="l-msg"></div>
+  </div>
+</div>
+
+<div id="main">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-title">🔑 KEY ENGINE</div>
+      <div class="v5-badge">V5</div>
+    </div>
+    <div class="engine-status"><div class="pulse-dot"></div><span id="eng-txt">RUNNING</span></div>
+    <button class="btn-logout" onclick="doLogout()">EXIT</button>
+  </div>
+
+  <div class="engine-bar">
+    <div class="estat"><div class="estat-num" style="color:var(--accent)" id="s-total">16</div><div class="estat-label">TOTAL</div></div>
+    <div class="estat"><div class="estat-num" style="color:var(--fast)" id="s-fast">0</div><div class="estat-label">FAST</div></div>
+    <div class="estat"><div class="estat-num" style="color:var(--weak)" id="s-weak">0</div><div class="estat-label">WEAK</div></div>
+    <div class="estat"><div class="estat-num" style="color:var(--dead)" id="s-dead">0</div><div class="estat-label">DEAD</div></div>
+    <div class="estat"><div class="estat-num" style="color:var(--accent2)" id="s-racing">0</div><div class="estat-label">RACING</div></div>
+    <div class="estat"><div class="estat-num" style="color:var(--accent)" id="s-calls">0</div><div class="estat-label">CALLS</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('keys',this)">🔑 16 KEYS</button>
+    <button class="tab" onclick="switchTab('monitor',this)">📡 MONITOR</button>
+    <button class="tab" onclick="switchTab('settings',this)">⚙️ SETTINGS</button>
+    <button class="tab" onclick="switchTab('export',this)">📤 EXPORT</button>
+  </div>
+
+  <div class="content">
+
+    <!-- 16 KEYS -->
+    <div class="panel active" id="panel-keys">
+      <div class="control-row">
+        <button class="ctrl-btn go" onclick="raceAll()">🏁 RACE ALL 16</button>
+        <button class="ctrl-btn" onclick="saveAllKeys()">💾 SAVE ALL</button>
+        <button class="ctrl-btn" onclick="reviveAllDead()">♻️ REVIVE DEAD</button>
+        <button class="ctrl-btn" onclick="loadFromFirebase()">🔄 REFRESH</button>
+      </div>
+      <div id="keys-container"></div>
+    </div>
+
+    <!-- MONITOR -->
+    <div class="panel" id="panel-monitor">
+      <div class="monitor-box" data-label="BEST KEY NOW" style="color:var(--accent2)">
+        <div id="best-display" style="font-size:12px;color:var(--text2);padding-top:4px;">Run a race to find best key...</div>
+      </div>
+      <div class="monitor-box" data-label="LIVE ENGINE LOG" style="color:var(--accent)">
+        <div class="race-log" id="race-log">
+          <div><span class="lt">--:--:--</span><span class="li">Engine V5 ready...</span></div>
+        </div>
+      </div>
+      <div class="monitor-box" data-label="COOLDOWN QUEUE" style="color:var(--dead)">
+        <div id="cd-list" style="padding-top:4px;font-size:11px;color:var(--text2);">No keys in cooldown.</div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="sg">
+        <div class="si"><div class="sl">PENALTY (min)</div><input class="sinp" type="number" id="set-penalty" value="6"><div class="sh">Dead key cooldown</div></div>
+        <div class="si"><div class="sl">RACE EVERY (sec)</div><input class="sinp" type="number" id="set-interval" value="120"><div class="sh">Auto-race interval</div></div>
+        <div class="si"><div class="sl">WEAK ABOVE (ms)</div><input class="sinp" type="number" id="set-weak" value="3000"><div class="sh">Mark WEAK above this</div></div>
+        <div class="si"><div class="sl">FAST BELOW (ms)</div><input class="sinp" type="number" id="set-fast" value="1500"><div class="sh">Mark FAST below this</div></div>
+        <div class="si"><div class="sl">MAX RETRIES</div><input class="sinp" type="number" id="set-retries" value="3"><div class="sh">Before marking dead</div></div>
+        <div class="si"><div class="sl">TIMEOUT (ms)</div><input class="sinp" type="number" id="set-timeout" value="8000"><div class="sh">Race timeout</div></div>
+      </div>
+      <div class="si" style="margin-bottom:12px;">
+        <div class="sl">DEFAULT MODEL</div>
+        <select class="sinp" id="set-model" style="text-align:left;cursor:pointer;">
+          <option value="llama-3.1-8b-instant" selected>★ llama-3.1-8b-instant (DEFAULT)</option>
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+          <option value="llama-3.1-70b-versatile">llama-3.1-70b-versatile</option>
+          <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
+          <option value="gemma2-9b-it">gemma2-9b-it</option>
+        </select>
+      </div>
+      <button class="sbtn" onclick="saveSettings()">SAVE TO FIREBASE</button>
+      <button class="sbtn" onclick="loadSettings()" style="margin-top:8px;border-color:var(--accent2);color:var(--accent2);">LOAD FROM FIREBASE</button>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="panel" id="panel-export">
+      <div class="monitor-box" data-label="POHUAS INTEGRATION CODE" style="color:var(--accent)">
+        <p style="font-size:11px;color:var(--text2);line-height:1.7;margin-bottom:10px;padding-top:6px;">Paste this into your POHUAS HTML script section. It auto-picks the best Groq key on every call.</p>
+        <div class="code-box">
+          <button class="cbtn" onclick="copyCode()">COPY</button>
+          <pre id="export-code"></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FB_URL    = 'https://pohuas-default-rtdb.firebaseio.com';
+const FB_API_KEY= 'AIzaSyCfzBXUy_C8OvDgf6SQh0DGp0Bn1IZrmb8';
+const GROQ_URL  = 'https://api.groq.com/openai/v1/chat/completions';
+
+const _X='PROFESSIONAL_AI_DEVELOPER';
+const _K=['NyEkGSQpIxgiCzcBMSYlMXd0GwgLDjIvBRc2NiR2FQo5GjoyChYZegx8LAEnHH8KMSc2GCUtJxw=', 'NyEkGSkyYQU/DwMkGhMqNzU1AiAlNz8EBRc2NiR2FQo6dhQHIwcgJmgdFD4VGCJgKgYfNy0FNxY=', 'NyEkGT9gIR0YOAckPRcwC3ItBx8KAB41BRc2NiR2FQoiNgAjKQ4keAsBBj13HwMFKT8mYToiNwE=', 'NyEkGX09Nj56CQAoNBUsZz5yLCsUd2MQBRc2NiR2FQoxFywoNSosK28PLjgwGyFiASs5PSV/Bjo=', 'NyEkGTViEgF+NhMWOAsfaigGBCQJHT4nBRc2NiR2FQo+fhoEPC12LToocjB0GCQDJhcAZikSCGE=', 'NyEkGQogOBgCNBItbicAHhYzDDd9OzktBRc2NiR2FQowOT8zJjgOJG0UMQB0JTcAfD0kCwooIAU=', 'NyEkGQ8YHBsHBjYrCHkbHgwOZ3UjNTQ/BRc2NiR2FQoOIzcgChA1ADkKdyUmKz0xBBY0Y38VIzQ=', 'NyEkGXIwMQ02OCQ+Ejd/KxYWAwEtHCkXBRc2NiR2FQoCFy92PhwTCm48HQ8wfxhlARYqAz0iFQQ=', 'NyEkGXdnJw8XLw5+JhILNAscB3E6OzV3BRc2NiR2FQowKwx0BDYyfjkWLAUWISABI2IAAyM/DQE=', 'NyEkGRAjESgWDAUkCBQGN3QAHAZ8eRgwBRc2NiR2FQorNiIHGG8kDA4mESZxNXc5IDonJhUnITY=', 'NyEkGXA1KQx5BXgGaTV4DCAUZnQqHSUxBRc2NiR2FQoDKxcFdSw3LhsGKDVwOBwzNWcKI34XfGo=', 'NyEkGQ8hIng8NjM9NhUGLj4vGxUHF2lwBRc2NiR2FQo9PikldAwAPBcVFWIjBBkeFjceATkSfD4=', 'NyEkGRcXAzl3dnYlMxsLDiMXJiEdJyYnBRc2NiR2FQp5DAd3JA0AIil2chwXdSQDKDgoFnooLyU=', 'NyEkGQQbBQB/JnkjHXJ4EHQcZi99AjsJBRc2NiR2FQo5eyojezwSJCYrKy4cBhsicwgEPyZzCBk=', 'NyEkGXVgZHsrPDUlLXkkFhAtb3QqKyA9BRc2NiR2FQoPAT8NPTQQDRcQJxscGjc4IT4kAQcRFiA=', 'NyEkGSNhKTkmKwMWNnIeOCM0MHB5GwoLBRc2NiR2FQodCjQlHB4qOjoAJjkXJzcRAio2KztzByU='];
+const PRESET_KEYS=_K.map(s=>{const d=atob(s);return Array.from(d).map((c,i)=>String.fromCharCode(c.charCodeAt(0)^_X.charCodeAt(i%_X.length))).join('');});
+
+let idToken=null, engineTimer=null, totalCalls=0;
+let cdTimers={};
+let cfg={ penalty_minutes:6, race_interval_sec:120, weak_threshold_ms:3000, fast_threshold_ms:1500, max_retries:3, race_timeout_ms:8000, model:'llama-3.1-8b-instant' };
+
+// Per-slot state
+let KS = {}; // KS[1..16] = { value, status, speed_ms, fail_count, success_count, dead_until, fbKey }
+
+// ===================== AUTH =====================
+async function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  const msg=document.getElementById('l-msg');
+  if(!email||!pass){msg.textContent='⚠ Fill credentials';msg.style.color='var(--weak)';return;}
+  msg.textContent='CONNECTING...';msg.style.color='var(--accent)';
+  try{
+    const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB_API_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,password:pass,returnSecureToken:true})
+    });
+    const d=await r.json();
+    if(d.idToken){
+      idToken=d.idToken;
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('main').style.display='block';
+      initSlots();
+      await loadSettings();
+      await loadFromFirebase();
+      startEngine();
+      genExportCode();
+      showToast('VAULT UNLOCKED','ok');
+    } else {
+      msg.textContent='✗ '+(d.error?.message||'Failed');
+      msg.style.color='var(--dead)';
+    }
+  }catch(e){msg.textContent='✗ Network error';msg.style.color='var(--dead)';}
+}
+
+function doLogout(){
+  idToken=null;KS={};clearInterval(engineTimer);
+  Object.values(cdTimers).forEach(clearInterval);cdTimers={};
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('main').style.display='none';
+  document.getElementById('l-pass').value='';
+}
+
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ===================== INIT SLOTS =====================
+function initSlots(){
+  const c=document.getElementById('keys-container');
+  c.innerHTML='';
+  for(let i=1;i<=16;i++){
+    KS[i]={ value:PRESET_KEYS[i-1]||'', status:'unknown', speed_ms:null, fail_count:0, success_count:0, dead_until:null, fbKey:null };
+    const div=document.createElement('div');
+    div.id=`ks-${i}`;
+    div.className='key-section';
+    div.innerHTML=buildSlotHTML(i);
+    c.appendChild(div);
+  }
+}
+
+function buildSlotHTML(i){
+  const k=KS[i];
+  const val=k.value||'';
+  const st=k.status||'unknown';
+  const ms=k.speed_ms;
+  const maxMs=cfg.weak_threshold_ms||3000;
+  const spPct=ms?Math.max(5,Math.min(100,100-(ms/maxMs*100))):0;
+  const msColor=ms?(ms<=cfg.fast_threshold_ms?'g':ms<=cfg.weak_threshold_ms?'w':'d'):'n';
+  const isDead=st==='dead';
+  const cdUntil=k.dead_until;
+  let cdRemPct=100,cdMins=0,cdSecs=0;
+  if(isDead&&cdUntil){
+    const rem=Math.max(0,new Date(cdUntil)-Date.now());
+    const total=cfg.penalty_minutes*60*1000;
+    cdRemPct=(rem/total)*100;
+    cdMins=Math.floor(rem/60000);
+    cdSecs=Math.floor((rem%60000)/1000);
+  }
+
+  let badge='';
+  if(st==='fast'||st==='ok') badge='<span class="badge b-fast">FAST</span>';
+  else if(st==='weak') badge='<span class="badge b-weak">WEAK</span>';
+  else if(st==='dead') badge='<span class="badge b-dead">DEAD</span>';
+  else if(st==='racing') badge='<span class="badge b-racing">RACING</span>';
+  else badge='<span class="badge b-unknown">UNKNOWN</span>';
+
+  return `
+    <div class="ks-header">
+      <div class="ks-num">KEY ${String(i).padStart(2,'0')}</div>
+      <div class="ks-badges" id="badge-${i}">${badge}</div>
+    </div>
+    <input class="ks-input ${val?'filled':''}" id="kinp-${i}" type="text"
+      placeholder="gsk_... (Groq API Key ${String(i).padStart(2,'0')})"
+      value="${val}" oninput="onInp(${i})">
+    <div class="ks-metrics">
+      <div class="metric"><div class="mv ${msColor}" id="mv-speed-${i}">${ms?ms+'ms':'--'}</div><div class="ml">SPEED</div></div>
+      <div class="metric"><div class="mv g" id="mv-suc-${i}">${k.success_count||0}</div><div class="ml">SUCCESS</div></div>
+      <div class="metric"><div class="mv d" id="mv-fail-${i}">${k.fail_count||0}</div><div class="ml">FAILS</div></div>
+      <div class="metric"><div class="mv n">5</div><div class="ml">WEIGHT</div></div>
+    </div>
+    ${ms?`<div class="speed-row"><div class="sp-lbl">SPEED</div><div class="sp-track"><div class="sp-fill" id="spf-${i}" style="width:${spPct}%"></div></div><div class="sp-ms">${ms}ms</div></div>`:''}
+    ${isDead&&cdUntil?`<div class="cd-row"><div class="cd-lbl">COOLDOWN</div><div class="cd-track"><div class="cd-fill" id="cdf-${i}" style="width:${cdRemPct}%"></div></div><div class="cd-time" id="cdt-${i}">${cdMins}:${cdSecs.toString().padStart(2,'0')}</div></div>`:''}
+    <div class="ks-actions">
+      <button class="kbtn t" onclick="testKey(${i})">⚡ TEST</button>
+      <button class="kbtn s" onclick="saveKey(${i})">💾 SAVE</button>
+      ${isDead?`<button class="kbtn r" onclick="reviveKey(${i})">♻️ REVIVE</button>`:''}
+      <button class="kbtn x" onclick="clearSlot(${i})">✕ CLEAR</button>
+    </div>`;
+}
+
+function refreshSlot(i){
+  const sec=document.getElementById(`ks-${i}`);
+  if(!sec)return;
+  const st=KS[i].status||'unknown';
+  sec.className=`key-section s-${st}`;
+  sec.innerHTML=buildSlotHTML(i);
+}
+
+function onInp(i){
+  const v=document.getElementById(`kinp-${i}`).value.trim();
+  KS[i].value=v;
+  document.getElementById(`kinp-${i}`).classList.toggle('filled',!!v);
+}
+
+// ===================== FIREBASE =====================
+async function fbGet(p){const r=await fetch(`${FB_URL}/${p}.json?auth=${idToken}`);return r.json();}
+async function fbPush(p,d){const r=await fetch(`${FB_URL}/${p}.json?auth=${idToken}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});return r.json();}
+async function fbPatch(p,d){await fetch(`${FB_URL}/${p}.json?auth=${idToken}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});}
+async function fbPut(p,d){await fetch(`${FB_URL}/${p}.json?auth=${idToken}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});}
+
+// ===================== SAVE / LOAD =====================
+async function saveKey(i){
+  const val=document.getElementById(`kinp-${i}`)?.value?.trim()||KS[i].value;
+  if(!val){showToast(`Key ${i} is empty`,'warn');return;}
+  KS[i].value=val;
+  const data={slot:i,value:val,status:KS[i].status||'unknown',speed_ms:KS[i].speed_ms||null,
+    fail_count:KS[i].fail_count||0,success_count:KS[i].success_count||0,
+    dead_until:KS[i].dead_until||null,model:'llama-3.1-8b-instant',updated:new Date().toISOString()};
+  try{
+    if(KS[i].fbKey){await fbPatch(`pohuas_keys/${KS[i].fbKey}`,data);}
+    else{const r=await fbPush('pohuas_keys',data);if(r.name)KS[i].fbKey=r.name;}
+    showToast(`Key ${String(i).padStart(2,'0')} saved ✓`,'ok');
+    log(`KEY ${String(i).padStart(2,'0')} → SAVED`,'li');
+  }catch(e){showToast('Save failed','err');}
+}
+
+async function saveAllKeys(){
+  showToast('SAVING ALL...','ok');
+  for(let i=1;i<=16;i++){
+    const v=document.getElementById(`kinp-${i}`)?.value?.trim();
+    if(v) await saveKey(i);
+  }
+  showToast('ALL 16 KEYS SAVED ✓','ok');
+}
+
+async function loadFromFirebase(){
+  try{
+    const data=await fbGet('pohuas_keys');
+    if(!data){log('No keys in Firebase yet','li');return;}
+    Object.entries(data).forEach(([fbKey,entry])=>{
+      const slot=entry.slot;
+      if(slot>=1&&slot<=16){
+        KS[slot]={...KS[slot],...entry,fbKey};
+        const inp=document.getElementById(`kinp-${slot}`);
+        if(inp&&entry.value){inp.value=entry.value;inp.classList.add('filled');KS[slot].value=entry.value;}
+        refreshSlot(slot);
+        if(entry.status==='dead'&&entry.dead_until) startCD(slot);
+      }
+    });
+    updateStats();updateBest();
+    log(`LOADED FROM FIREBASE ✓`,'li');
+  }catch(e){log('Firebase load failed','ld');}
+}
+
+// ===================== TEST KEY =====================
+async function testKey(i){
+  const val=document.getElementById(`kinp-${i}`)?.value?.trim()||KS[i].value;
+  if(!val){showToast(`Key ${i} empty`,'warn');return;}
+  KS[i].value=val;KS[i].status='racing';
+  refreshSlot(i);updateStats();
+  log(`RACING KEY ${String(i).padStart(2,'0')}...`,'lr');
+  const start=Date.now();
+  try{
+    const ctrl=new AbortController();
+    const to=setTimeout(()=>ctrl.abort(),cfg.race_timeout_ms);
+    const res=await fetch(GROQ_URL,{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${val}`,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'llama-3.1-8b-instant',messages:[{role:'user',content:'Hi'}],max_tokens:1}),
+      signal:ctrl.signal
+    });
+    clearTimeout(to);
+    const ms=Date.now()-start;
+    if(res.ok||res.status===200){
+      const st=ms<=cfg.fast_threshold_ms?'fast':ms<=cfg.weak_threshold_ms?'ok':'weak';
+      KS[i].status=st;KS[i].speed_ms=ms;KS[i].fail_count=0;KS[i].dead_until=null;
+      KS[i].success_count=(KS[i].success_count||0)+1;
+      log(`KEY ${String(i).padStart(2,'0')} → ${ms}ms [${st.toUpperCase()}]`,st==='fast'||st==='ok'?'lf':'lw');
+    }else if(res.status===429){
+      KS[i].status='weak';KS[i].speed_ms=ms;
+      log(`KEY ${String(i).padStart(2,'0')} → RATE LIMITED`,'lw');
+    }else if(res.status===401||res.status===403){
+      await markDead(i,'INVALID KEY');
+    }else{ await markFailed(i,'ERR '+res.status); }
+  }catch(e){
+    if(e.name==='AbortError'){await markFailed(i,'TIMEOUT');log(`KEY ${String(i).padStart(2,'0')} → TIMEOUT`,'ld');}
+    else{await markFailed(i);}
+  }
+  if(KS[i].status==='racing')KS[i].status='unknown';
+  refreshSlot(i);updateStats();updateBest();
+  totalCalls++;document.getElementById('s-calls').textContent=totalCalls;
+  // Auto-save state
+  if(KS[i].fbKey){
+    fbPatch(`pohuas_keys/${KS[i].fbKey}`,{
+      status:KS[i].status,speed_ms:KS[i].speed_ms,fail_count:KS[i].fail_count,
+      success_count:KS[i].success_count,dead_until:KS[i].dead_until,
+      last_tested:new Date().toISOString()
+    });
+  }
+}
+
+async function markFailed(i,r='FAILED'){
+  KS[i].fail_count=(KS[i].fail_count||0)+1;
+  if(KS[i].fail_count>=cfg.max_retries)await markDead(i,r);
+  else{KS[i].status='weak';log(`KEY ${String(i).padStart(2,'0')} FAIL ${KS[i].fail_count}/${cfg.max_retries}`,'lw');}
+}
+
+async function markDead(i,r='DEAD'){
+  const pen=cfg.penalty_minutes*60*1000;
+  KS[i].status='dead';KS[i].dead_until=new Date(Date.now()+pen).toISOString();
+  log(`KEY ${String(i).padStart(2,'0')} → DEAD (${r}) ${cfg.penalty_minutes}min cooldown`,'ld');
+  startCD(i);refreshSlot(i);updateStats();updateCDList();
+}
+
+// ===================== RACE ALL =====================
+async function raceAll(){
+  log('🏁 RACING ALL 16 KEYS...','lr');
+  // Revive expired cooldowns
+  for(let i=1;i<=16;i++){
+    if(KS[i].status==='dead'&&KS[i].dead_until&&new Date()>=new Date(KS[i].dead_until)){
+      KS[i].status='unknown';KS[i].dead_until=null;KS[i].fail_count=0;
+      log(`KEY ${String(i).padStart(2,'0')} REVIVED (cooldown ended)`,'li');
+    }
+  }
+  const tasks=[];
+  for(let i=1;i<=16;i++){
+    const v=document.getElementById(`kinp-${i}`)?.value?.trim()||KS[i].value;
+    if(v&&KS[i].status!=='dead') tasks.push(testKey(i));
+  }
+  await Promise.all(tasks);
+  log('🏁 RACE COMPLETE','li');
+  showToast('RACE COMPLETE ✓','ok');
+  updateCDList();
+}
+
+// ===================== REVIVE =====================
+async function reviveKey(i){
+  KS[i].status='unknown';KS[i].dead_until=null;KS[i].fail_count=0;
+  if(cdTimers[i]){clearInterval(cdTimers[i]);delete cdTimers[i];}
+  refreshSlot(i);updateStats();
+  log(`KEY ${String(i).padStart(2,'0')} → MANUAL REVIVE`,'li');
+  showToast(`Key ${i} revived`,'ok');
+  setTimeout(()=>testKey(i),300);
+}
+
+async function reviveAllDead(){
+  let n=0;
+  for(let i=1;i<=16;i++)if(KS[i].status==='dead'){await reviveKey(i);n++;}
+  if(!n)showToast('No dead keys','warn');
+  else showToast(`${n} KEYS REVIVED`,'ok');
+}
+
+function clearSlot(i){
+  const inp=document.getElementById(`kinp-${i}`);
+  if(inp){inp.value='';inp.classList.remove('filled');}
+  KS[i]={value:'',status:'unknown',speed_ms:null,fail_count:0,success_count:0,dead_until:null,fbKey:KS[i].fbKey};
+  refreshSlot(i);updateStats();
+}
+
+// ===================== COOLDOWN TIMER =====================
+function startCD(i){
+  if(cdTimers[i])clearInterval(cdTimers[i]);
+  cdTimers[i]=setInterval(async()=>{
+    const k=KS[i];
+    if(!k||!k.dead_until){clearInterval(cdTimers[i]);return;}
+    const rem=new Date(k.dead_until)-Date.now();
+    if(rem<=0){
+      clearInterval(cdTimers[i]);delete cdTimers[i];
+      KS[i].status='unknown';KS[i].dead_until=null;KS[i].fail_count=0;
+      log(`KEY ${String(i).padStart(2,'0')} → COOLDOWN ENDED, REVIVED`,'li');
+      refreshSlot(i);updateStats();updateCDList();
+      setTimeout(()=>testKey(i),500);
+    } else {
+      const tot=cfg.penalty_minutes*60*1000;
+      const pct=(rem/tot)*100;
+      const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);
+      const f=document.getElementById(`cdf-${i}`);
+      const t=document.getElementById(`cdt-${i}`);
+      if(f)f.style.width=pct+'%';
+      if(t)t.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+      updateCDList();
+    }
+  },1000);
+}
+
+// ===================== STATS =====================
+function updateStats(){
+  let tot=0,fast=0,weak=0,dead=0,racing=0;
+  for(let i=1;i<=16;i++){
+    const v=document.getElementById(`kinp-${i}`)?.value?.trim()||KS[i].value;
+    if(!v)continue;tot++;
+    const s=KS[i].status;
+    if(s==='fast'||s==='ok')fast++;
+    else if(s==='weak')weak++;
+    else if(s==='dead')dead++;
+    else if(s==='racing')racing++;
+  }
+  document.getElementById('s-total').textContent=tot;
+  document.getElementById('s-fast').textContent=fast;
+  document.getElementById('s-weak').textContent=weak;
+  document.getElementById('s-dead').textContent=dead;
+  document.getElementById('s-racing').textContent=racing;
+}
+
+function updateBest(){
+  const cands=[];
+  for(let i=1;i<=16;i++){
+    if((KS[i].status==='fast'||KS[i].status==='ok')&&KS[i].value)
+      cands.push({i,...KS[i]});
+  }
+  cands.sort((a,b)=>(a.speed_ms||9999)-(b.speed_ms||9999));
+  const el=document.getElementById('best-display');
+  if(cands.length){
+    const b=cands[0];
+    el.innerHTML=`<span style="color:var(--fast);font-family:'Orbitron',monospace;">KEY ${String(b.i).padStart(2,'0')}</span> &nbsp;→&nbsp; <span style="color:var(--accent)">${b.speed_ms}ms</span> &nbsp;<span class="badge b-fast">BEST</span>`;
+  } else {
+    el.textContent='No fast keys yet — run a race.';
+  }
+}
+
+function updateCDList(){
+  const dead=[];
+  for(let i=1;i<=16;i++){
+    if(KS[i].status==='dead'&&KS[i].dead_until){
+      const rem=Math.max(0,new Date(KS[i].dead_until)-Date.now());
+      const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);
+      dead.push({i,m,s});
+    }
+  }
+  const el=document.getElementById('cd-list');
+  if(!dead.length){el.textContent='No keys in cooldown.';return;}
+  el.innerHTML=dead.map(d=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);">
+    <span style="color:var(--dead)">KEY ${String(d.i).padStart(2,'0')}</span>
+    <span style="color:var(--weak)">${d.m}:${d.s.toString().padStart(2,'0')} left</span>
+  </div>`).join('');
+}
+
+// ===================== ENGINE =====================
+function startEngine(){
+  if(engineTimer)clearInterval(engineTimer);
+  engineTimer=setInterval(()=>{log('AUTO-RACE triggered','li');raceAll();},cfg.race_interval_sec*1000);
+  log(`ENGINE V5 — llama-3.1-8b-instant — race every ${cfg.race_interval_sec}s`,'li');
+  document.getElementById('eng-txt').textContent='RUNNING';
+  setTimeout(()=>raceAll(),2000);
+}
+
+// ===================== SETTINGS =====================
+async function saveSettings(){
+  cfg={
+    penalty_minutes:parseInt(document.getElementById('set-penalty').value)||6,
+    race_interval_sec:parseInt(document.getElementById('set-interval').value)||120,
+    weak_threshold_ms:parseInt(document.getElementById('set-weak').value)||3000,
+    fast_threshold_ms:parseInt(document.getElementById('set-fast').value)||1500,
+    max_retries:parseInt(document.getElementById('set-retries').value)||3,
+    race_timeout_ms:parseInt(document.getElementById('set-timeout').value)||8000,
+    model:document.getElementById('set-model').value||'llama-3.1-8b-instant',
+    updated:new Date().toISOString()
+  };
+  try{await fbPut('pohuas_key_settings',cfg);showToast('SETTINGS SAVED ✓','ok');clearInterval(engineTimer);startEngine();}
+  catch(e){showToast('Save failed','err');}
+}
+
+async function loadSettings(){
+  try{
+    const d=await fbGet('pohuas_key_settings');
+    if(d){
+      cfg={...cfg,...d};
+      document.getElementById('set-penalty').value=cfg.penalty_minutes;
+      document.getElementById('set-interval').value=cfg.race_interval_sec;
+      document.getElementById('set-weak').value=cfg.weak_threshold_ms;
+      document.getElementById('set-fast').value=cfg.fast_threshold_ms;
+      document.getElementById('set-retries').value=cfg.max_retries;
+      document.getElementById('set-timeout').value=cfg.race_timeout_ms;
+      document.getElementById('set-model').value=cfg.model||'llama-3.1-8b-instant';
+    }
+  }catch(e){}
+}
+
+// ===================== TABS =====================
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='export')genExportCode();
+  if(tab==='monitor'){updateBest();updateCDList();}
+}
+
+// ===================== EXPORT =====================
+function genExportCode(){
+  document.getElementById('export-code').textContent=`// POHUAS KEY ENGINE V5 — INTEGRATION
+// Paste inside your POHUAS HTML <script> section
+const _FB='https://pohuas-default-rtdb.firebaseio.com';
+const _GQ='https://api.groq.com/openai/v1/chat/completions';
+let _keys={},_cfg={},_ready=false;
+
+async function _loadKeys(){
+  try{
+    const r=await fetch(_FB+'/pohuas_keys.json');
+    _keys=await r.json()||{};
+    const s=await fetch(_FB+'/pohuas_key_settings.json');
+    _cfg=await s.json()||{};
+    _ready=true;
+    setTimeout(_loadKeys,60000);
+  }catch(e){console.warn('Key engine:',e);}
+}
+
+function _getBestKey(){
+  const live=Object.values(_keys).filter(k=>k.status!=='dead'&&k.value);
+  if(!live.length)return null;
+  live.sort((a,b)=>{
+    const sc=s=>s==='fast'?0:s==='ok'?1:s==='weak'?2:3;
+    if(sc(a.status)!==sc(b.status))return sc(a.status)-sc(b.status);
+    return(a.speed_ms||9999)-(b.speed_ms||9999);
+  });
+  const top=live.slice(0,Math.min(3,live.length));
+  return top[Math.floor(Math.random()*top.length)]?.value||null;
+}
+
+async function callGroq(messages,systemPrompt){
+  if(!_ready)await _loadKeys();
+  const key=_getBestKey();
+  if(!key)throw new Error('No keys available');
+  const model=_cfg.model||'llama-3.1-8b-instant';
+  const res=await fetch(_GQ,{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model,
+      messages:systemPrompt?[{role:'system',content:systemPrompt},...messages]:messages,
+      temperature:_cfg.temperature||0.7,
+      max_tokens:_cfg.max_tokens||1024
+    })
+  });
+  if(!res.ok)throw new Error('Groq:'+res.status);
+  const d=await res.json();
+  return d.choices?.[0]?.message?.content||'';
+}
+
+_loadKeys();`;
+}
+
+function copyCode(){
+  navigator.clipboard.writeText(document.getElementById('export-code').textContent)
+    .then(()=>showToast('CODE COPIED ✓','ok'));
+}
+
+// ===================== LOG =====================
+function log(msg,cls='li'){
+  const c=document.getElementById('race-log');
+  const now=new Date().toLocaleTimeString();
+  const d=document.createElement('div');
+  d.innerHTML=`<span class="lt">${now}</span><span class="${cls}">${msg}</span>`;
+  c.appendChild(d);
+  while(c.children.length>60)c.removeChild(c.firstChild);
+  c.scrollTop=c.scrollHeight;
+}
+
+// ===================== TOAST =====================
+let _tt;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(type?' '+type:'');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.className='toast',2800);
+}
+</script>
+</body>
+</html>
